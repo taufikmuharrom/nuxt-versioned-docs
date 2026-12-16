@@ -1,0 +1,32 @@
+date: '2026-12-11'
+summary: Multi-factor authentication, department roles, and a new major version of Data Pipeline.
+modules:
+  - module: admin-console
+    name: Admin Console
+    version: 1.3.2
+    breaking: []
+    features:
+      - Filter users by status (active and inactive)
+      - One-time password (OTP) as a second sign-in step
+      - Assign roles to departments
+    fixes:
+      - Dashboards of a deactivated user move to their manager
+      - Identity provider details stay in sync after editing
+  - module: data-pipeline
+    name: Data Pipeline
+    version: 3.0.0
+    breaking: []
+    features:
+      - Assistant that builds a flow from a plain-words description
+      - Warnings for spaces at the start or end of property values
+      - Delete check also looks at running jobs
+    fixes:
+      - Error messages show when a property value is not valid
+  - module: data-pipeline
+    name: Data Pipeline
+    version: 2.3.2
+    breaking: []
+    features:
+      - Warnings for spaces at the start or end of property values
+    fixes:
+      - Error messages show when a property value is not valid
