@@ -1,5 +1,7 @@
 # Nuxt Versioned Docs
 
+[![Deploy to GitHub Pages](https://github.com/taufikmuharrom/nuxt-versioned-docs/actions/workflows/deploy.yml/badge.svg)](https://github.com/taufikmuharrom/nuxt-versioned-docs/actions/workflows/deploy.yml)
+
 Proof of concept for product documentation with **per-module, per-patch versions**, built with [Docus](https://docus.dev), [Nuxt Content](https://content.nuxt.com) and [Nuxt Studio](https://nuxt.studio).
 
 **Live site:** https://taufikmuharrom.github.io/nuxt-versioned-docs/
