@@ -5,8 +5,18 @@ seo:
 ---
 
 ::u-page-hero
+#headline
+  :::u-badge
+  ---
+  label: PLATFORM DOKUMENTASI
+  variant: outline
+  size: lg
+  class: rounded-full px-4 tracking-wide
+  ---
+  :::
+
 #title
-Dokumentasi produk berversi, ditulis dengan Markdown
+Dokumentasi produk berversi, [ditulis dengan Markdown.]{.text-primary}
 
 #description
 Proof of concept untuk dokumentasi produk: setiap modul punya versinya sendiri, release notes ditulis sekali, dan technical writer mengedit lewat editor visual.
@@ -14,7 +24,7 @@ Proof of concept untuk dokumentasi produk: setiap modul punya versinya sendiri, 
 #links
   :::u-button
   ---
-  color: neutral
+  color: primary
   size: xl
   to: /id/getting-started/introduction
   trailing-icon: i-lucide-arrow-right
@@ -24,7 +34,7 @@ Proof of concept untuk dokumentasi produk: setiap modul punya versinya sendiri, 
 
   :::u-button
   ---
-  color: neutral
+  color: primary
   icon: i-lucide-git-branch
   size: xl
   to: /id/admin-console/v1.3.2/overview

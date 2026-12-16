@@ -1,10 +1,6 @@
 # Nuxt Versioned Docs
 
-[![Deploy to GitHub Pages](https://github.com/taufikmuharrom/nuxt-versioned-docs/actions/workflows/deploy.yml/badge.svg)](https://github.com/taufikmuharrom/nuxt-versioned-docs/actions/workflows/deploy.yml)
-
-Proof of concept for product documentation with **per-module, per-patch versions**, built with [Docus](https://docus.dev), [Nuxt Content](https://content.nuxt.com) and [Nuxt Studio](https://nuxt.studio).
-
-**Live site:** https://taufikmuharrom.github.io/nuxt-versioned-docs/
+Proof of concept for product documentation with **per-module, per-patch versions** and a **writer area with login**, built with [Docus](https://docus.dev), [Nuxt Content](https://content.nuxt.com), [Nuxt Studio](https://nuxt.studio) and [Better Auth](https://www.better-auth.com). Made to deploy on [Netlify](https://www.netlify.com).
 
 ## What it shows
 
@@ -16,8 +12,8 @@ Proof of concept for product documentation with **per-module, per-patch versions
 | Shared pages | Non-version folders in a module (e.g. `help`) show in every version without copying |
 | Release notes from one source | YAML files in `content/releases/` render the release page and each module's changelog |
 | Bilingual | English (default) and Indonesian. Untranslated pages fall back to English with a notice |
-| Visual editing | Nuxt Studio, enabled on an SSR deployment with `STUDIO=true` |
-| Static hosting | `nuxt generate`, deployed to GitHub Pages by GitHub Actions |
+| Writer area | `/admin`: email + password login (Better Auth), no public sign-up |
+| Visual editing | **Open editor** in `/admin` starts Nuxt Studio. Changes are committed to GitHub |
 
 ## Content structure
 
@@ -43,8 +39,57 @@ content/
 
 ```bash
 pnpm install
-pnpm dev          # http://localhost:3000
+cp .env.example .env    # fill in the values, see below
+pnpm dev                # http://localhost:3000
 ```
+
+Locally, leave `DATABASE_URL` empty: login data goes to a SQLite file in `.data/`. On start, the server creates the auth tables and the first writer from `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
+Open http://localhost:3000/admin and sign in with that account.
+
+## Environment variables
+
+| Variable | Needed for | Notes |
+| --- | --- | --- |
+| `BETTER_AUTH_SECRET` | Login | At least 32 random characters (`openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | Login | Site URL. On Netlify, `URL` is used when this is empty |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | First writer | Created on server start if the email does not exist yet |
+| `DATABASE_URL` | Production | Postgres for login data and server-side content. Netlify DB sets `NETLIFY_DATABASE_URL`, which also works |
+| `NUXT_STUDIO_AUTH_SESSION_SECRET` | Editor | At least 32 random characters |
+| `NUXT_STUDIO_GIT_GITHUB_TOKEN` | Editor | GitHub token with **Contents: read and write** on this repository. Without it, **Open editor** shows "Editor not configured" |
+
+## Deploying to Netlify
+
+1. In Netlify, **Add new site → Import an existing project** and pick this repository. `netlify.toml` sets the build command (`pnpm build`) and the publish folder (`dist`).
+2. Add a database: **Extensions → Netlify DB** (Postgres), or set `DATABASE_URL` to any Postgres.
+3. Add the environment variables above under **Site configuration → Environment variables**.
+4. Deploy.
+
+Docs pages are prerendered and served as static files. `/admin`, `/api/*` and the editor run as Netlify Functions.
+
+Serverless functions have no lasting disk, so production must use Postgres, not the SQLite file.
+
+## How the login and editor work
+
+```text
+/admin ──sign in──▶ Better Auth (/api/auth/*) ──session──▶ POST /api/admin/editor
+                                                            └─ setStudioUserSession() ─▶ Nuxt Studio
+```
+
+- Better Auth handles email and password login. Sign-up is turned off; only accounts created by an admin can sign in.
+- Nuxt Studio uses its **custom auth** mode: `/api/admin/editor` starts a Studio session only for a signed-in writer.
+- Studio saves changes as commits with `NUXT_STUDIO_GIT_GITHUB_TOKEN`.
+
+Files:
+
+| File | Purpose |
+| --- | --- |
+| `server/utils/auth.ts` | Better Auth setup (Postgres or SQLite) |
+| `server/plugins/auth-setup.ts` | Creates the tables and the first writer on start |
+| `server/api/auth/[...all].ts` | Better Auth endpoints |
+| `server/api/admin/editor.post.ts` | Starts the Studio session for a signed-in writer |
+| `server/api/admin/editor-logout.post.ts` | Ends the Studio session |
+| `app/pages/admin.vue` | Login form and writer dashboard |
 
 ## Common tasks
 
@@ -90,21 +135,13 @@ Render them in any page:
 
 Copy the English file to the same path under `content/id/` and translate it.
 
-## Editing with Nuxt Studio
+## Theme
 
-Studio needs server routes for sign-in and publishing, so it does not run on GitHub Pages. To use it, deploy the site with SSR (`pnpm build`) and these environment variables:
+`app/app.css` sets the colors and font, and `app/app.config.ts` selects them:
 
-```bash
-STUDIO=true
-NUXT_STUDIO_AUTH_GITHUB_CLIENT_ID=...
-NUXT_STUDIO_AUTH_GITHUB_CLIENT_SECRET=...
-```
-
-Then open `/_studio`. Edits are committed to this repository. See the [Studio setup guide](https://nuxt.studio/setup).
-
-## Deployment
-
-Every push to `main` runs `.github/workflows/deploy.yml`, which generates the static site and deploys it to GitHub Pages.
+- Primary: deep blue `#2D5894` (`brand` scale, 50–950)
+- Background: `#F9FBFE`, text: `#585C6A` (muted) and `#15171C` (headings)
+- Font: Plus Jakarta Sans (self-hosted from `@fontsource-variable/plus-jakarta-sans`)
 
 ## How the versioning works
 
@@ -112,9 +149,12 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which generates the st
 - `app/components/docs/DocsAsideLeftBody.vue` (overrides Docus) shows only the active version's pages plus the shared folders.
 - `app/components/docs/DocsAsideLeftTop.vue` (overrides Docus) adds the version switcher.
 - `app/middleware/locale-fallback.global.ts` redirects untranslated pages to English.
+- `app/app.vue` is a copy of the Docus `app.vue` (Docus 5.15) with one change: `/admin` is not redirected to a language prefix. Check it when you upgrade Docus.
 
 ## Known limitations
 
 - Search and previous/next links cover every version, not just the one being read.
 - Release notes text is in English only.
 - The version switcher is in the desktop sidebar only. The mobile menu still lists every version of a module.
+- Every signed-in writer can edit everything. There are no roles yet.
+- Writers are created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` only. There is no screen to invite more writers yet.

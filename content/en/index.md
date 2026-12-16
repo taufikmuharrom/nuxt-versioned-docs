@@ -5,8 +5,18 @@ seo:
 ---
 
 ::u-page-hero
+#headline
+  :::u-badge
+  ---
+  label: DOCS PLATFORM
+  variant: outline
+  size: lg
+  class: rounded-full px-4 tracking-wide
+  ---
+  :::
+
 #title
-Versioned product docs, written in Markdown
+Versioned product docs, [written in Markdown.]{.text-primary}
 
 #description
 A proof of concept for product documentation where every module has its own versions, release notes are written once, and technical writers edit in a visual editor.
@@ -14,7 +24,7 @@ A proof of concept for product documentation where every module has its own vers
 #links
   :::u-button
   ---
-  color: neutral
+  color: primary
   size: xl
   to: /en/getting-started/introduction
   trailing-icon: i-lucide-arrow-right
@@ -24,7 +34,7 @@ A proof of concept for product documentation where every module has its own vers
 
   :::u-button
   ---
-  color: neutral
+  color: primary
   icon: i-lucide-git-branch
   size: xl
   to: /en/admin-console/v1.3.2/overview
@@ -102,6 +112,6 @@ What this proof of concept shows
   Built on Nuxt
 
   #description
-  Docus, Nuxt Content and Nuxt UI. Static output, hosted here on GitHub Pages.
+  Docus, Nuxt Content and Nuxt UI. Docs pages are prerendered; the writer area runs on Netlify.
   :::
 ::

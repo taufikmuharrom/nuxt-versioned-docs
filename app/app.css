@@ -1,0 +1,54 @@
+/* Theme: deep blue primary, cool off-white background, Plus Jakarta Sans. */
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@theme static {
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  /* Primary scale. 600 (#2D5894) is the main brand blue. */
+  --color-brand-50: #f3f7fc;
+  --color-brand-100: #e4ecf6;
+  --color-brand-200: #cfddee;
+  --color-brand-300: #a9c0df;
+  --color-brand-400: #7a9bca;
+  --color-brand-500: #4f78b2;
+  --color-brand-600: #2d5894;
+  --color-brand-700: #254a7d;
+  --color-brand-800: #1f3d66;
+  --color-brand-900: #1b3354;
+  --color-brand-950: #111f34;
+}
+
+:root {
+  --ui-primary: var(--ui-color-primary-600);
+  --ui-radius: 0.375rem;
+  --ui-bg: #f9fbfe;
+  --ui-bg-muted: #f1f5fb;
+  --ui-bg-elevated: #eaf0f8;
+  --ui-border: #e5ebf2;
+  --ui-border-muted: #eef2f7;
+  --ui-text: #3a3d48;
+  --ui-text-muted: #585c6a;
+  --ui-text-highlighted: #15171c;
+}
+
+.dark {
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-bg: #0d1626;
+  --ui-bg-muted: #121d31;
+  --ui-bg-elevated: #17243b;
+  --ui-border: #22324d;
+  --ui-border-muted: #1a2840;
+}
+
+/* White header with a hairline, like the marketing site. */
+header[data-slot="root"].sticky {
+  background-color: color-mix(in oklab, #ffffff 92%, transparent);
+}
+.dark header[data-slot="root"].sticky {
+  background-color: color-mix(in oklab, #0d1626 92%, transparent);
+}
+
+/* Headings: tight, confident. */
+h1, h2, h3 {
+  letter-spacing: -0.015em;
+}

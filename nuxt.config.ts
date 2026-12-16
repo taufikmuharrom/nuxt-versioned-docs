@@ -1,19 +1,19 @@
-// Nuxt Studio needs a server (SSR) for its login and publish routes.
-// The public site is a static build (GitHub Pages), so Studio is only
-// enabled when STUDIO=true, e.g. on a separate editor deployment.
-const enableStudio = process.env.STUDIO === 'true'
+// Postgres (e.g. Netlify DB) when a URL is set, otherwise local SQLite.
+const databaseUrl = process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL
 
 export default defineNuxtConfig({
   extends: ['docus'],
 
   modules: [
     '@nuxtjs/i18n',
-    ...(enableStudio ? ['nuxt-studio'] : []),
+    'nuxt-studio',
   ],
+
+  css: ['~/app.css'],
 
   site: {
     name: 'Versioned Docs',
-    url: process.env.NUXT_SITE_URL || 'https://taufikmuharrom.github.io/nuxt-versioned-docs',
+    url: process.env.NUXT_SITE_URL || process.env.URL || 'http://localhost:3000',
   },
 
   i18n: {
@@ -24,7 +24,13 @@ export default defineNuxtConfig({
     ],
   },
 
-  // Editor (Nuxt Studio) settings. Used only when STUDIO=true.
+  // Serverless functions have no persistent disk, so content uses Postgres there.
+  content: databaseUrl
+    ? { database: { type: 'postgres', url: databaseUrl } }
+    : {},
+
+  // Editor (Nuxt Studio). Writers sign in through /admin (Better Auth),
+  // which starts the Studio session. Commits use NUXT_STUDIO_GIT_GITHUB_TOKEN.
   studio: {
     route: '/_studio',
     repository: {
@@ -35,7 +41,12 @@ export default defineNuxtConfig({
     },
   },
 
-  // Bundle icons at build time. The static site has no server to fetch them from.
+  routeRules: {
+    // The writer area is rendered in the browser and never prerendered.
+    '/admin': { ssr: false, prerender: false, robots: false },
+  },
+
+  // Bundle icons at build time.
   icon: {
     serverBundle: {
       collections: ['lucide', 'simple-icons', 'vscode-icons'],
@@ -46,19 +57,18 @@ export default defineNuxtConfig({
         'lucide:rocket', 'lucide:shield-check', 'lucide:workflow', 'lucide:scroll-text',
         'lucide:house', 'lucide:list', 'lucide:pencil-line', 'lucide:git-branch',
         'lucide:history', 'lucide:languages', 'lucide:folder-tree', 'vscode-icons:file-type-yaml',
+        'lucide:book-open-text', 'lucide:log-out', 'lucide:loader-circle', 'lucide:pencil',
+        'lucide:terminal', 'lucide:circle-alert', 'simple-icons:github',
       ],
     },
   },
 
-  // GitHub Pages serves the site under /<repo>/, where robots.txt is not allowed.
-  robots: {
-    robotsTxt: false,
-  },
-
   nitro: {
+    // Docs pages are prerendered and served as static files; /admin and the APIs run as functions.
     prerender: {
       crawlLinks: true,
       failOnError: false,
+      routes: ['/en', '/id'],
     },
   },
 
